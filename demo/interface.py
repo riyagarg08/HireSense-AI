@@ -5,7 +5,6 @@ import time
 
 import pandas as pd
 import streamlit as st
-from streamlit_modal import Modal
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_community.vectorstores import FAISS
@@ -109,18 +108,15 @@ if "resume_list" not in st.session_state:
 
 
 def upload_file():
-  modal = Modal(key="Demo Key", title="File Error", max_width=500)
   if st.session_state.uploaded_file is not None:
     try:
       df_load = pd.read_csv(st.session_state.uploaded_file)
     except Exception as error:
-      with modal.container():
-        st.markdown("The uploaded file returned the following error. Please check the CSV file.")
-        st.error(error)
+      st.markdown("The uploaded file returned the following error. Please check the CSV file.")
+      st.error(error)
     else:
       if "Resume" not in df_load.columns or "ID" not in df_load.columns:
-        with modal.container():
-          st.error('Please include the columns "Resume" and "ID".')
+        st.error('Please include the columns "Resume" and "ID".')
       else:
         with st.toast("Indexing the uploaded data. This may take a while..."):
           st.session_state.df = df_load
