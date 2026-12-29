@@ -5,7 +5,7 @@ import time
 
 import pandas as pd
 import streamlit as st
-import openai
+from langchain_openai import ChatOpenAI
 from streamlit_modal import Modal
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -111,47 +111,26 @@ if "resume_list" not in st.session_state:
 
 def upload_file():
   modal = Modal(key="Demo Key", title="File Error", max_width=500)
-  if st.session_state.uploaded_file != None:
-    try:  
+  if st.session_state.uploaded_file is not None:
+    try:
       df_load = pd.read_csv(st.session_state.uploaded_file)
     except Exception as error:
       with modal.container():
-        st.markdown("The uploaded file returns the following error message. Please check your csv file again.")
+        st.markdown("The uploaded file returned the following error. Please check the CSV file.")
         st.error(error)
     else:
       if "Resume" not in df_load.columns or "ID" not in df_load.columns:
         with modal.container():
-          st.error("Please include the following columns in your data: \"Resume\", \"ID\".")
+          st.error('Please include the columns "Resume" and "ID".')
       else:
-        with st.toast('Indexing the uploaded data. This may take a while...'):
+        with st.toast("Indexing the uploaded data. This may take a while..."):
           st.session_state.df = df_load
           vectordb = ingest(st.session_state.df, "Resume", st.session_state.embedding_model)
-          st.session_state.retriever = SelfQueryRetriever(vectordb, st.session_state.df)
+          st.session_state.rag_pipeline = SelfQueryRetriever(vectordb, st.session_state.df)
   else:
     st.session_state.df = pd.read_csv(DATA_PATH)
     vectordb = FAISS.load_local(FAISS_PATH, st.session_state.embedding_model, distance_strategy=DistanceStrategy.COSINE, allow_dangerous_deserialization=True)
     st.session_state.rag_pipeline = SelfQueryRetriever(vectordb, st.session_state.df)
-
-
-def check_openai_api_key(api_key: str):
-  openai.api_key = api_key
-  try:
-    _ = openai.chat.completions.create(
-      model="gpt-4o-mini",  # Use a model you have access to
-      messages=[{"role": "user", "content": "Hello!"}],
-      max_tokens=3
-    )
-    return True
-  except openai.AuthenticationError as e:
-    return False
-  else:
-    return True
-  
-  
-def check_model_name(model_name: str, api_key: str):
-  openai.api_key = api_key
-  model_list = [model.id for model in openai.models.list()]
-  return True if model_name in model_list else False
 
 
 def clear_message():
@@ -164,16 +143,13 @@ user_query = st.chat_input("Type your message here...")
 
 with st.sidebar:
   st.markdown("# Control Panel")
-
   st.text_input("OpenAI's API Key", type="password", key="api_key")
   st.selectbox("RAG Mode", ["Generic RAG", "RAG Fusion"], placeholder="Generic RAG", key="rag_selection")
   st.text_input("GPT Model", "gpt-4o-mini", key="gpt_selection")
   st.file_uploader("Upload resumes", type=["csv"], key="uploaded_file", on_change=upload_file)
   st.button("Clear conversation", on_click=clear_message)
-
   st.divider()
   st.markdown(info_message)
-
   st.divider()
   st.markdown(about_message)
   st.markdown("Made by [Hungreeee](https://github.com/Hungreeee)")
@@ -191,27 +167,41 @@ for message in st.session_state.chat_history:
       message[0].render(*message[1:])
 
 
+def check_openai_api_key(api_key: str):
+  try:
+    test_llm = ChatOpenAI(model="gpt-4o-mini", api_key=api_key, temperature=0)
+    test_llm.invoke([HumanMessage(content="Hello!")])
+    return True
+  except Exception:
+    return False
+
+
+def check_model_name(model_name: str, api_key: str):
+  try:
+    test_llm = ChatOpenAI(model=model_name, api_key=api_key, temperature=0)
+    test_llm.invoke([HumanMessage(content="Hello!")])
+    return True
+  except Exception:
+    return False
+
+
 if not st.session_state.api_key:
   st.info("Please add your OpenAI API key to continue. Learn more about [API keys](https://platform.openai.com/api-keys).")
   st.stop()
 
 if not check_openai_api_key(st.session_state.api_key):
-  st.error("The API key is incorrect. Please set a valid OpenAI API key to continue. Learn more about [API keys](https://platform.openai.com/api-keys).")
+  st.error("The API key is incorrect. Please set a valid OpenAI API key.")
   st.stop()
 
 if not check_model_name(st.session_state.gpt_selection, st.session_state.api_key):
-  st.error("The model you specified does not exist. Learn more about [OpenAI models](https://platform.openai.com/docs/models).")
+  st.error("The model you specified does not exist or is unavailable.")
   st.stop()
 
 
 retriever = st.session_state.rag_pipeline
+llm = ChatBot(api_key=st.session_state.api_key, model=st.session_state.gpt_selection)
 
-llm = ChatBot(
-  api_key=st.session_state.api_key,
-  model=st.session_state.gpt_selection,
-)
-
-if user_query is not None and user_query != "":
+if user_query:
   with st.chat_message("Human"):
     st.markdown(user_query)
     st.session_state.chat_history.append(HumanMessage(content=user_query))
@@ -226,9 +216,7 @@ if user_query is not None and user_query != "":
     end = time.time()
 
     response = st.write_stream(stream_message)
-    
     retriever_message = chatbot_verbosity
-    retriever_message.render(document_list, retriever.meta_data, end-start)
-
+    retriever_message.render(document_list, retriever.meta_data, end - start)
     st.session_state.chat_history.append(AIMessage(content=response))
-    st.session_state.chat_history.append((retriever_message, document_list, retriever.meta_data, end-start))
+    st.session_state.chat_history.append((retriever_message, document_list, retriever.meta_data, end - start))
