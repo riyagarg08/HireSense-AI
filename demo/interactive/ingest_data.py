@@ -6,9 +6,6 @@ from langchain_community.vectorstores import FAISS
 from langchain_community.vectorstores.faiss import DistanceStrategy
 from langchain_community.document_loaders import DataFrameLoader
 from langchain_community.embeddings import HuggingFaceEmbeddings
-from dotenv import load_dotenv
-
-load_dotenv()
 
 DATA_PATH = os.getenv("DATA_PATH")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")

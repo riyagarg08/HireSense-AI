@@ -2,7 +2,6 @@ import sys, os
 sys.dont_write_bytecode = True
 
 import time
-from dotenv import load_dotenv
 
 import pandas as pd
 import streamlit as st
@@ -18,8 +17,6 @@ from llm_agent import ChatBot
 from ingest_data import ingest
 from retriever import SelfQueryRetriever
 import chatbot_verbosity as chatbot_verbosity
-
-load_dotenv()
 
 DATA_PATH = os.getenv("DATA_PATH", "./data/supplementary-data/pdf-resumes.csv")
 FAISS_PATH = os.getenv("FAISS_PATH", "./vectorstore-pdf")

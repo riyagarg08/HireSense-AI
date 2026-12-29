@@ -1,15 +1,10 @@
 import sys, httpx, os
 sys.dont_write_bytecode = True
 
-from dotenv import load_dotenv
-
 from langchain_openai.chat_models import ChatOpenAI
 from langchain.schema import HumanMessage, SystemMessage, AIMessage
 
 
-load_dotenv()
-
-DATA_PATH = os.getenv("DATA_PATH")
 FAISS_PATH = os.getenv("FAISS_PATH")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
 RAG_K_THRESHOLD = 5
