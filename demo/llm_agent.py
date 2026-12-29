@@ -1,7 +1,6 @@
 import sys, httpx, os
 sys.dont_write_bytecode = True
 
-from langchain_openai.chat_models import ChatOpenAI
 from langchain.schema import HumanMessage, SystemMessage, AIMessage
 
 
@@ -14,6 +13,8 @@ CUSTOMED_ENDPOINT = "https://aalto-openai-apigw.azure-api.net"
 
 class ChatBot():
   def __init__(self, api_key: str, model: str):
+    from langchain_openai.chat_models import ChatOpenAI
+
     self.llm = ChatOpenAI(
       model=model, 
       api_key=api_key, 

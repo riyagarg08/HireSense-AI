@@ -5,7 +5,6 @@ import time
 
 import pandas as pd
 import streamlit as st
-from langchain_openai import ChatOpenAI
 from streamlit_modal import Modal
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -169,6 +168,7 @@ for message in st.session_state.chat_history:
 
 def check_openai_api_key(api_key: str):
   try:
+    from langchain_openai import ChatOpenAI
     test_llm = ChatOpenAI(model="gpt-4o-mini", api_key=api_key, temperature=0)
     test_llm.invoke([HumanMessage(content="Hello!")])
     return True
@@ -178,6 +178,7 @@ def check_openai_api_key(api_key: str):
 
 def check_model_name(model_name: str, api_key: str):
   try:
+    from langchain_openai import ChatOpenAI
     test_llm = ChatOpenAI(model=model_name, api_key=api_key, temperature=0)
     test_llm.invoke([HumanMessage(content="Hello!")])
     return True
