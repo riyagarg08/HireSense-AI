@@ -21,9 +21,9 @@ import chatbot_verbosity as chatbot_verbosity
 
 load_dotenv()
 
-DATA_PATH = os.getenv("DATA_PATH")
-FAISS_PATH = os.getenv("FAISS_PATH")
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
+DATA_PATH = os.getenv("DATA_PATH", "./data/supplementary-data/pdf-resumes.csv")
+FAISS_PATH = os.getenv("FAISS_PATH", "./vectorstore-pdf")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 
 print(DATA_PATH)
 print(FAISS_PATH)
