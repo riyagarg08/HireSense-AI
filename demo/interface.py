@@ -5,6 +5,7 @@ import time
 
 import pandas as pd
 import streamlit as st
+from PyPDF2 import PdfReader
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_community.vectorstores import FAISS
@@ -108,15 +109,32 @@ if "resume_list" not in st.session_state:
 
 
 def upload_file():
-  if st.session_state.uploaded_file is not None:
+  uploaded_files = st.session_state.uploaded_file
+  if uploaded_files:
+    if not isinstance(uploaded_files, list):
+      uploaded_files = [uploaded_files]
     try:
-      df_load = pd.read_csv(st.session_state.uploaded_file)
+      records = []
+      for uploaded_file in uploaded_files:
+        if uploaded_file.name.lower().endswith(".pdf"):
+          pdf = PdfReader(uploaded_file)
+          resume_text = "\n".join(page.extract_text() or "" for page in pdf.pages).strip()
+          if resume_text:
+            records.append({"ID": uploaded_file.name.rsplit(".", 1)[0], "Resume": resume_text})
+        else:
+          records.extend(pd.read_csv(uploaded_file).to_dict("records"))
+
+      if not records:
+        st.error("No readable resume text was found. Scanned/image-only PDFs need OCR before uploading.")
+        return
+
+      df_load = pd.DataFrame(records)
     except Exception as error:
-      st.markdown("The uploaded file returned the following error. Please check the CSV file.")
+      st.markdown("The uploaded file could not be read. Please check the PDF or CSV file.")
       st.error(error)
     else:
       if "Resume" not in df_load.columns or "ID" not in df_load.columns:
-        st.error('Please include the columns "Resume" and "ID".')
+        st.error('For CSV files, please include the columns "Resume" and "ID".')
       else:
         with st.toast("Indexing the uploaded data. This may take a while..."):
           st.session_state.df = df_load
@@ -141,7 +159,7 @@ with st.sidebar:
   st.text_input("OpenAI's API Key", type="password", key="api_key")
   st.selectbox("RAG Mode", ["Generic RAG", "RAG Fusion"], placeholder="Generic RAG", key="rag_selection")
   st.text_input("GPT Model", "gpt-4o-mini", key="gpt_selection")
-  st.file_uploader("Upload resumes", type=["csv"], key="uploaded_file", on_change=upload_file)
+  st.file_uploader("Upload resumes (PDF or CSV)", type=["pdf", "csv"], accept_multiple_files=True, key="uploaded_file", on_change=upload_file)
   st.button("Clear conversation", on_click=clear_message)
   st.divider()
   st.markdown(info_message)
