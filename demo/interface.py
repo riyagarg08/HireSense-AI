@@ -37,8 +37,7 @@ welcome_message = """
   1. To set up, please add your OpenAI's API key. 🔑 
   2. Type in a job description query. 💬
 
-  Hint: The knowledge base of the LLM has been loaded with a pre-existing vectorstore of [resumes](https://github.com/Hungreeee/Resume-Screening-RAG-Pipeline/blob/main/data/main-data/synthetic-resumes.csv) to be used right away. 
-  In addition, you may also find example job descriptions to test [here](https://github.com/Hungreeee/Resume-Screening-RAG-Pipeline/blob/main/data/supplementary-data/job_title_des.csv).
+  Hint: The knowledge base comes with a pre-built vectorstore of synthetic resumes. You can view the [resume dataset](https://github.com/riyagarg08/HireSense-AI/blob/main/data/main-data/synthetic-resumes.csv) and [sample job descriptions](https://github.com/riyagarg08/HireSense-AI/blob/main/data/supplementary-data/job_title_des.csv) in this project's repository.
 
   Please make sure to check the sidebar for more useful information. 💡
 """
@@ -78,12 +77,11 @@ info_message = """
 about_message = """
   # About
 
-  This small program is a prototype designed out of pure interest as additional work for the author's Bachelor's thesis project. 
-  The aim of the project is to propose and prove the effectiveness of RAG-based models in resume screening, thus inspiring more research into this field.
+  This project is a prototype exploring the use of Retrieval-Augmented Generation (RAG) for resume screening, candidate matching, and resume analysis.
 
-  The program is very much a work in progress. I really appreciate any contribution or feedback on [GitHub](https://github.com/Hungreeee/Resume-Screening-RAG-Pipeline).
+  The project is a work in progress. Contributions and feedback are welcome on [GitHub](https://github.com/riyagarg08/HireSense-AI).
 
-  If you are interested, please don't hesitate to give me a star. ⭐
+  If you find it useful, please consider giving the repository a star. ⭐
 """
 
 
@@ -165,7 +163,7 @@ with st.sidebar:
   st.markdown(info_message)
   st.divider()
   st.markdown(about_message)
-  st.markdown("Made by [Hungreeee](https://github.com/Hungreeee)")
+  st.markdown("Made by [Riya Garg](https://github.com/riyagarg08)")
 
 
 for message in st.session_state.chat_history:
